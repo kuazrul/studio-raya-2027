@@ -7,7 +7,7 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = URL && KEY ? createClient(URL, KEY) : null;
 
 const START = "2027-02-10";
-const END = "2027-03-10";
+const END = "2027-03-31";
 const pad = n => String(n).padStart(2, "0");
 const slots = Array.from({ length: 24 }, (_, i) =>
   `${pad(10 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`
@@ -94,7 +94,7 @@ export default function App() {
     }
   }
 
-  const walkInOnly = date === END;
+  const walkInOnly = date === "2027-03-10";
   const available = slots.filter(slot => !booked.includes(slot));
   const selectedEnd = slots[slots.indexOf(time) + 1] || "22:00";
 
