@@ -22,7 +22,7 @@ const dates = () => {
 const formatDate = value => new Date(`${value}T12:00:00`).toLocaleDateString("ms-MY", {
   weekday: "long", day: "numeric", month: "long", year: "numeric"
 });
-const emptyForm = { full_name: "", whatsapp: "", email: "", family_size: "", notes: "" };
+const emptyForm = { full_name: "", whatsapp: "", address: "", state: "", email: "", family_size: "", notes: "" };
 
 export default function App() {
   const [date, setDate] = useState(START);
@@ -63,8 +63,8 @@ export default function App() {
       setError("Sistem belum disambungkan ke database. Tempahan ini belum disimpan.");
       return;
     }
-    if (!form.full_name.trim() || !form.whatsapp.trim() || !form.family_size) {
-      setError("Sila lengkapkan nama, nombor WhatsApp dan bilangan ahli keluarga.");
+    if (!form.full_name.trim() || !form.whatsapp.trim() || !form.address.trim() || !form.state.trim() || !form.email.trim() || !form.family_size) {
+      setError("Sila lengkapkan nama, WhatsApp, alamat, negeri, emel dan bilangan ahli keluarga.");
       return;
     }
     setBusy(true);
@@ -76,7 +76,9 @@ export default function App() {
         booking_time: time,
         full_name: form.full_name.trim(),
         whatsapp: form.whatsapp.trim(),
-        email: form.email.trim() || null,
+        address: form.address.trim(),
+        state: form.state.trim(),
+        email: form.email.trim(),
         family_size: Number(form.family_size),
         notes: form.notes.trim() || null,
         status: "pending_confirmation"
@@ -158,8 +160,15 @@ export default function App() {
               <input id="name" value={form.full_name} onChange={e => update("full_name", e.target.value)} required placeholder="Nama penuh" /></div>
             <div className="field"><label htmlFor="phone">Nombor WhatsApp</label>
               <input id="phone" value={form.whatsapp} onChange={e => update("whatsapp", e.target.value)} required placeholder="Contoh: 0123456789" /></div>
-            <div className="field"><label htmlFor="email">Emel (pilihan)</label>
-              <input id="email" type="email" value={form.email} onChange={e => update("email", e.target.value)} placeholder="nama@email.com" /></div>
+            <div className="field"><label htmlFor="address">Alamat penuh</label>
+              <textarea id="address" value={form.address} onChange={e => update("address", e.target.value)} required placeholder="No. rumah, jalan, poskod dan bandar" /></div>
+            <div className="field"><label htmlFor="state">Negeri</label>
+              <select id="state" value={form.state} onChange={e => update("state", e.target.value)} required>
+                <option value="">Pilih negeri</option>
+                {["Johor","Kedah","Kelantan","Melaka","Negeri Sembilan","Pahang","Perak","Perlis","Pulau Pinang","Sabah","Sarawak","Selangor","Terengganu","Kuala Lumpur","Labuan","Putrajaya"].map(item => <option key={item} value={item}>{item}</option>)}
+              </select></div>
+            <div className="field"><label htmlFor="email">Alamat emel</label>
+              <input id="email" type="email" value={form.email} onChange={e => update("email", e.target.value)} required placeholder="nama@email.com" /></div>
             <div className="field"><label htmlFor="family">Bilangan ahli keluarga</label>
               <input id="family" type="number" min="1" max="30" value={form.family_size} onChange={e => update("family_size", e.target.value)} required placeholder="Contoh: 5" /></div>
             <div className="field"><label htmlFor="notes">Catatan (pilihan)</label>
