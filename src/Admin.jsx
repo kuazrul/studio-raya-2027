@@ -109,12 +109,12 @@ export default function Admin() {
     {busy && <p>Memuatkan…</p>}
     <div style={{overflowX:"auto",background:"#fff",borderRadius:14,border:"1px solid #e5e7eb"}}>
       <table style={{width:"100%",borderCollapse:"collapse",minWidth:760,fontSize:13}}>
-        <thead><tr style={{background:"#f4f2ed",textAlign:"left"}}>{["Rujukan","Nama","WhatsApp","Tarikh","Masa","Ahli","Status","Tindakan"].map(x=><th key={x} style={{padding:12}}>{x}</th>)}</tr></thead>
+        <thead><tr style={{background:"#f4f2ed",textAlign:"left"}}>{["ID","Rujukan","Nama","WhatsApp","Alamat","Negeri","Emel","Tarikh","Masa","Ahli","Status","Tindakan"].map(x=><th key={x} style={{padding:12}}>{x}</th>)}</tr></thead>
         <tbody>{visible.map(r=><tr key={r.booking_ref} style={{borderTop:"1px solid #edf0f2"}}>
-          <td style={{padding:12}}>{r.booking_ref}</td><td style={{padding:12}}>{r.full_name}</td><td style={{padding:12}}>
+          <td style={{padding:12,fontWeight:700}}>{String(r.customer_no ?? "").padStart(3,"0")}</td><td style={{padding:12}}>{r.booking_ref}</td><td style={{padding:12}}>{r.full_name}</td><td style={{padding:12}}>
             <div>{r.whatsapp}</div>
             {whatsappUrl(r.whatsapp) && <a href={whatsappUrl(r.whatsapp)} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:6,color:"#087443",fontWeight:700}}>WhatsApp</a>}
-          </td><td style={{padding:12}}>{r.booking_date}</td><td style={{padding:12}}>{String(r.booking_time).slice(0,5)}</td><td style={{padding:12}}>{r.family_size}</td>
+          </td><td style={{padding:12,minWidth:180}}>{r.address || "—"}</td><td style={{padding:12}}>{r.state || "—"}</td><td style={{padding:12}}>{r.email || "—"}</td><td style={{padding:12}}>{r.booking_date}</td><td style={{padding:12}}>{String(r.booking_time).slice(0,5)}</td><td style={{padding:12}}>{r.family_size}</td>
           <td style={{padding:12}}>{r.status==="pending_confirmation"?"Menunggu pengesahan":r.status==="confirmed"?"Disahkan":"Dibatalkan"}</td><td style={{padding:12}}>
             <select aria-label={"Status booking " + r.booking_ref} value={r.status} onChange={e=>changeStatus(r.booking_ref,e.target.value)}>
               <option value="pending_confirmation">Menunggu</option><option value="confirmed">Sahkan booking</option><option value="cancelled">Batalkan booking</option>
