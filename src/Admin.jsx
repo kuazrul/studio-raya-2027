@@ -22,6 +22,7 @@ const styles = {
 export default function Admin() {
   const [session,setSession] = useState(null);
   const [email,setEmail] = useState(ADMIN_EMAIL);
+  const [password,setPassword] = useState("");
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
   const [rows,setRows] = useState([]);
@@ -36,15 +37,22 @@ export default function Admin() {
 
   useEffect(() => { if (session) loadBookings(); }, [session]);
 
-  async function sendLink(e) {
+  async function signIn(e) {
     e.preventDefault(); setBusy(true); setMessage("");
     const target = email.trim().toLowerCase();
-    if (target !== ADMIN_EMAIL) { setMessage("Emel ini tidak dibenarkan sebagai pentadbir."); setBusy(false); return; }
-    const {error} = await supabase.auth.signInWithOtp({
-      email: target,
-      options: { emailRedirectTo: window.location.origin + "/admin" }
-    });
-    setMessage(error ? error.message : "Pautan log masuk telah dihantar. Semak inbox atau folder spam.");
+    if (target !== ADMIN_EMAIL) {
+      setMessage("Emel ini tidak dibenarkan sebagai pentadbir.");
+      setBusy(false);
+      return;
+    }
+    const {error} = await supabase.auth.signInWithPassword({email: target, password});
+    if (error) {
+      setMessage(error.message.includes("Invalid login credentials")
+        ? "Emel atau kata laluan tidak tepat. Jika ini kali pertama, tetapkan kata laluan akaun admin di Supabase dahulu."
+        : error.message);
+    } else {
+      setPassword("");
+    }
     setBusy(false);
   }
 
@@ -85,10 +93,12 @@ export default function Admin() {
       <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div>
       <h1>Dashboard Admin</h1>
       <p style={styles.muted}>Log masuk untuk menyemak dan mengurus tempahan keluarga.</p>
-      <form onSubmit={sendLink}>
+      <form onSubmit={signIn}>
         <label style={{display:"block",fontWeight:700,margin:"18px 0 8px"}}>Emel pentadbir</label>
-        <input style={styles.input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required />
-        <button style={{...styles.button,width:"100%",marginTop:14}} disabled={busy}>{busy?"Menghantar…":"Hantar pautan log masuk"}</button>
+        <input style={styles.input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username" />
+        <label style={{display:"block",fontWeight:700,margin:"18px 0 8px"}}>Kata laluan</label>
+        <input style={styles.input} type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password" />
+        <button style={{...styles.button,width:"100%",marginTop:14}} disabled={busy}>{busy?"Sedang log masuk…":"Log masuk"}</button>
       </form>
       {message && <p>{message}</p>}
     </div>
