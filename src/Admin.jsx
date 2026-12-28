@@ -2,7 +2,9 @@
 import React, { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const ADMIN_EMAIL = "faitwofilm@gmail.com";
 
 function whatsappUrl(value) {
@@ -31,6 +33,7 @@ export default function Admin() {
   const [search,setSearch] = useState("");
 
   useEffect(() => {
+    if (!supabase) return;
     supabase.auth.getSession().then(({data}) => setSession(data.session));
     const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,next) => setSession(next));
     return () => subscription.unsubscribe();
@@ -40,6 +43,7 @@ export default function Admin() {
 
   async function signIn(e) {
     e.preventDefault(); setBusy(true); setMessage("");
+    if (!supabase) { setMessage("Sambungan Supabase belum dikonfigurasi pada Vercel. Sila tambah VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY."); setBusy(false); return; }
     const target = email.trim().toLowerCase();
     if (target !== ADMIN_EMAIL) {
       setMessage("Emel ini tidak dibenarkan sebagai pentadbir.");
@@ -58,6 +62,7 @@ export default function Admin() {
   }
 
   async function loadBookings() {
+    if (!supabase) { setMessage("Sambungan Supabase belum dikonfigurasi pada Vercel."); return; }
     setBusy(true); setMessage("");
     const {data,error} = await supabase.from("bookings").select("*").order("booking_date",{ascending:true}).order("booking_time",{ascending:true});
     if (error) setMessage("Tidak dapat memuatkan booking: " + error.message);
@@ -66,6 +71,7 @@ export default function Admin() {
   }
 
   async function saveAddon(ref, value) {
+    if (!supabase) return;
     const amount = Math.max(0, Number(value) || 0);
     const {error} = await supabase.from("bookings").update({add_on_amount: amount}).eq("booking_ref", ref);
     if (error) setMessage("Add-on tidak berjaya disimpan: " + error.message);
@@ -73,13 +79,14 @@ export default function Admin() {
   }
 
   async function saveTracking(ref, field, value) {
+    if (!supabase) return;
     setMessage("");
     const {error} = await supabase.from("bookings").update({[field]: value}).eq("booking_ref",ref);
     if (error) setMessage("Status tidak berjaya disimpan: " + error.message);
     else { setMessage("Status pelanggan berjaya dikemas kini."); await loadBookings(); }
   }
 
-  async function logout() { await supabase.auth.signOut(); setRows([]); }
+  async function logout() { if (supabase) await supabase.auth.signOut(); setRows([]); }
 
   const visible = rows.filter(r => (filter==="all" || r.status===filter) &&
     [r.full_name,r.whatsapp,r.booking_ref,r.email].join(" ").toLowerCase().includes(search.toLowerCase()));
@@ -88,6 +95,18 @@ export default function Admin() {
   const totalAddon = rows.filter(r => r.status !== "cancelled").reduce((sum, r) => sum + (Number(r.add_on_amount) || 0), 0);
   const money = new Intl.NumberFormat("ms-MY", { style: "currency", currency: "MYR" }).format(totalSales);
   const addonMoney = new Intl.NumberFormat("ms-MY", { style: "currency", currency: "MYR" }).format(totalAddon);
+
+  if (!supabase) return <main style={styles.page}>
+    <div style={{...styles.card,marginTop:50,maxWidth:520,marginInline:"auto"}}>
+      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div>
+      <h1>Dashboard Admin</h1>
+      <h2 style={{color:"#b42318",fontSize:18}}>Sambungan database belum dikonfigurasi</h2>
+      <p>Projek Vercel ini belum menerima tetapan Supabase. Dalam Vercel, buka Settings → Environment Variables dan tambah:</p>
+      <p><b>VITE_SUPABASE_URL</b><br/>URL projek Supabase</p>
+      <p><b>VITE_SUPABASE_ANON_KEY</b><br/>Publishable key Supabase</p>
+      <p style={styles.muted}>Selepas simpan, buat Redeploy supaya tetapan digunakan.</p>
+    </div>
+  </main>;
 
   if (!session) return <main style={styles.page}>
     <div style={{...styles.card,marginTop:50,maxWidth:480,marginInline:"auto"}}>
