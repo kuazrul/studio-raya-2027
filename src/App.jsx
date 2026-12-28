@@ -113,8 +113,8 @@ export default function App() {
       <header className="top">
         <div className="brandmark">SR</div>
         <div>
-          <div className="eyebrow">TEMPAHAN RASMI</div>
-          <h1>Studio Raya <span>2027</span></h1>
+          <div className="eyebrow">TEMPAHAN RASMI · CHANGKAT JERING</div>
+          <h1>Studio Raya <span>Changkat Jering 2027</span></h1>
           <p>Abadikan kenangan Syawal bersama keluarga.</p>
         </div>
       </header>
@@ -226,7 +226,7 @@ export default function App() {
       </section>
 
       <footer>
-        <b>STUDIO RAYA 2027</b>
+        <b>STUDIO RAYA CHANGKAT JERING 2027</b>
         <span>10.00 pagi – 10.00 malam · Sesi 30 minit</span>
         <small>Harga sesi RM150 · Tiada bayaran semasa booking</small>
       </footer>
