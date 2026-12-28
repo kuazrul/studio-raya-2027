@@ -74,8 +74,6 @@ export default function Admin() {
 
   const visible = rows.filter(r => (filter==="all" || r.status===filter) &&
     [r.full_name,r.whatsapp,r.booking_ref,r.email].join(" ").toLowerCase().includes(search.toLowerCase()));
-  const pending = rows.filter(r => r.status==="pending_confirmation").length;
-  const confirmed = rows.filter(r => r.status==="confirmed").length;
   const activeBookings = rows.filter(r => r.status !== "cancelled").length;
   const totalSales = rows.filter(r => r.status !== "cancelled").reduce((sum, r) => sum + 150 + (Number(r.add_on_amount) || 0), 0);
   const totalAddon = rows.filter(r => r.status !== "cancelled").reduce((sum, r) => sum + (Number(r.add_on_amount) || 0), 0);
@@ -106,7 +104,7 @@ export default function Admin() {
       <button style={styles.button} onClick={logout}>Log keluar</button>
     </header>
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12,margin:"20px 0"}}>
-      {[["Jumlah booking",rows.length],["Menunggu",pending],["Disahkan",confirmed]].map(([label,value])=><div key={label} style={styles.card}><div style={styles.muted}>{label}</div><strong style={{fontSize:30}}>{value}</strong></div>)}
+      <div style={styles.card}><div style={styles.muted}>Jumlah booking</div><strong style={{fontSize:30}}>{rows.length}</strong></div>
       <div style={{...styles.card,gridColumn:"1 / -1",background:"#f5f1e8",borderColor:"#d9c9a8"}}>
         <div style={{...styles.muted,color:"#806637",fontWeight:700,letterSpacing:1}}>ANGGARAN HASIL JUALAN</div>
         <strong style={{display:"block",fontSize:32,color:"#17365b",marginTop:5}}>{money}</strong>
