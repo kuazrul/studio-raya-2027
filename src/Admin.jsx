@@ -56,6 +56,13 @@ export default function Admin() {
     setBusy(false);
   }
 
+  async function saveAddon(ref, value) {
+    const amount = Math.max(0, Number(value) || 0);
+    const {error} = await supabase.from("bookings").update({add_on_amount: amount}).eq("booking_ref", ref);
+    if (error) setMessage("Add-on tidak berjaya disimpan: " + error.message);
+    else { setMessage("Nilai add-on berjaya disimpan."); await loadBookings(); }
+  }
+
   async function changeStatus(ref,status) {
     setMessage("");
     const {error} = await supabase.from("bookings").update({status}).eq("booking_ref",ref);
@@ -70,8 +77,10 @@ export default function Admin() {
   const pending = rows.filter(r => r.status==="pending_confirmation").length;
   const confirmed = rows.filter(r => r.status==="confirmed").length;
   const activeBookings = rows.filter(r => r.status !== "cancelled").length;
-  const totalSales = activeBookings * 150;
+  const totalSales = rows.filter(r => r.status !== "cancelled").reduce((sum, r) => sum + 150 + (Number(r.add_on_amount) || 0), 0);
+  const totalAddon = rows.filter(r => r.status !== "cancelled").reduce((sum, r) => sum + (Number(r.add_on_amount) || 0), 0);
   const money = new Intl.NumberFormat("ms-MY", { style: "currency", currency: "MYR" }).format(totalSales);
+  const addonMoney = new Intl.NumberFormat("ms-MY", { style: "currency", currency: "MYR" }).format(totalAddon);
 
   if (!session) return <main style={styles.page}>
     <div style={{...styles.card,marginTop:50,maxWidth:480,marginInline:"auto"}}>
@@ -101,7 +110,7 @@ export default function Admin() {
       <div style={{...styles.card,gridColumn:"1 / -1",background:"#f5f1e8",borderColor:"#d9c9a8"}}>
         <div style={{...styles.muted,color:"#806637",fontWeight:700,letterSpacing:1}}>ANGGARAN HASIL JUALAN</div>
         <strong style={{display:"block",fontSize:32,color:"#17365b",marginTop:5}}>{money}</strong>
-        <div style={{...styles.muted,marginTop:6}}>{activeBookings} booking aktif × RM150 · Booking dibatalkan tidak dikira. Berdasarkan tempahan, bukan bayaran diterima.</div>
+        <div style={{...styles.muted,marginTop:6}}>{activeBookings} booking aktif × RM150 + add-on {addonMoney}. Booking dibatalkan tidak dikira; berdasarkan tempahan, bukan bayaran diterima.</div>
       </div>
     </section>
     <section style={styles.card}>
@@ -117,12 +126,13 @@ export default function Admin() {
     {busy && <p>Memuatkan…</p>}
     <div style={{overflowX:"auto",background:"#fff",borderRadius:14,border:"1px solid #e5e7eb"}}>
       <table style={{width:"100%",borderCollapse:"collapse",minWidth:760,fontSize:13}}>
-        <thead><tr style={{background:"#f4f2ed",textAlign:"left"}}>{["ID","Rujukan","Nama","WhatsApp","Alamat","Negeri","Emel","Tarikh","Masa","Ahli","Status","Tindakan"].map(x=><th key={x} style={{padding:12}}>{x}</th>)}</tr></thead>
+        <thead><tr style={{background:"#f4f2ed",textAlign:"left"}}>{["ID","Rujukan","Nama","WhatsApp","Alamat","Negeri","Emel","Tarikh","Masa","Ahli","Add-on (RM)","Status","Tindakan"].map(x=><th key={x} style={{padding:12}}>{x}</th>)}</tr></thead>
         <tbody>{visible.map(r=><tr key={r.booking_ref} style={{borderTop:"1px solid #edf0f2"}}>
           <td style={{padding:12,fontWeight:700}}>{String(r.customer_no ?? "").padStart(3,"0")}</td><td style={{padding:12}}>{r.booking_ref}</td><td style={{padding:12}}>{r.full_name}</td><td style={{padding:12}}>
             <div>{r.whatsapp}</div>
             {whatsappUrl(r.whatsapp) && <a href={whatsappUrl(r.whatsapp)} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:6,color:"#087443",fontWeight:700}}>WhatsApp</a>}
           </td><td style={{padding:12,minWidth:180}}>{r.address || "—"}</td><td style={{padding:12}}>{r.state || "—"}</td><td style={{padding:12}}>{r.email || "—"}</td><td style={{padding:12}}>{r.booking_date}</td><td style={{padding:12}}>{String(r.booking_time).slice(0,5)}</td><td style={{padding:12}}>{r.family_size}</td>
+          <td style={{padding:12,minWidth:110}}><input aria-label={"Nilai add-on " + r.booking_ref} type="number" min="0" step="0.01" defaultValue={Number(r.add_on_amount)||0} onBlur={e=>{if(Number(e.target.value)!==(Number(r.add_on_amount)||0)) saveAddon(r.booking_ref,e.target.value);}} style={{width:90,padding:8,border:"1px solid #d7dce3",borderRadius:7}} /></td>
           <td style={{padding:12}}>{r.status==="pending_confirmation"?"Menunggu pengesahan":r.status==="confirmed"?"Disahkan":"Dibatalkan"}</td><td style={{padding:12}}>
             <select aria-label={"Status booking " + r.booking_ref} value={r.status} onChange={e=>changeStatus(r.booking_ref,e.target.value)}>
               <option value="pending_confirmation">Menunggu</option><option value="confirmed">Sahkan booking</option><option value="cancelled">Batalkan booking</option>
