@@ -63,11 +63,11 @@ export default function Admin() {
     else { setMessage("Nilai add-on berjaya disimpan."); await loadBookings(); }
   }
 
-  async function changeStatus(ref,status) {
+  async function saveTracking(ref, field, value) {
     setMessage("");
-    const {error} = await supabase.from("bookings").update({status}).eq("booking_ref",ref);
-    if (error) setMessage("Status tidak berjaya dikemas kini: " + error.message);
-    else { setMessage("Status booking dikemas kini."); await loadBookings(); }
+    const {error} = await supabase.from("bookings").update({[field]: value}).eq("booking_ref",ref);
+    if (error) setMessage("Status tidak berjaya disimpan: " + error.message);
+    else { setMessage("Status pelanggan berjaya dikemas kini."); await loadBookings(); }
   }
 
   async function logout() { await supabase.auth.signOut(); setRows([]); }
@@ -126,16 +126,21 @@ export default function Admin() {
     {busy && <p>Memuatkan…</p>}
     <div style={{overflowX:"auto",background:"#fff",borderRadius:14,border:"1px solid #e5e7eb"}}>
       <table style={{width:"100%",borderCollapse:"collapse",minWidth:760,fontSize:13}}>
-        <thead><tr style={{background:"#f4f2ed",textAlign:"left"}}>{["ID","Rujukan","Nama","WhatsApp","Alamat","Negeri","Emel","Tarikh","Masa","Ahli","Add-on (RM)","Status","Tindakan"].map(x=><th key={x} style={{padding:12}}>{x}</th>)}</tr></thead>
+        <thead><tr style={{background:"#f4f2ed",textAlign:"left"}}>{["ID","Rujukan","Nama","WhatsApp","Alamat","Negeri","Emel","Tarikh","Masa","Ahli","Add-on (RM)","Status Bayaran","Status Submit Link Gambar"].map(x=><th key={x} style={{padding:12}}>{x}</th>)}</tr></thead>
         <tbody>{visible.map(r=><tr key={r.booking_ref} style={{borderTop:"1px solid #edf0f2"}}>
           <td style={{padding:12,fontWeight:700}}>{String(r.customer_no ?? "").padStart(3,"0")}</td><td style={{padding:12}}>{r.booking_ref}</td><td style={{padding:12}}>{r.full_name}</td><td style={{padding:12}}>
             <div>{r.whatsapp}</div>
             {whatsappUrl(r.whatsapp) && <a href={whatsappUrl(r.whatsapp)} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:6,color:"#087443",fontWeight:700}}>WhatsApp</a>}
           </td><td style={{padding:12,minWidth:180}}>{r.address || "—"}</td><td style={{padding:12}}>{r.state || "—"}</td><td style={{padding:12}}>{r.email || "—"}</td><td style={{padding:12}}>{r.booking_date}</td><td style={{padding:12}}>{String(r.booking_time).slice(0,5)}</td><td style={{padding:12}}>{r.family_size}</td>
           <td style={{padding:12,minWidth:110}}><input aria-label={"Nilai add-on " + r.booking_ref} type="number" min="0" step="0.01" defaultValue={Number(r.add_on_amount)||0} onBlur={e=>{if(Number(e.target.value)!==(Number(r.add_on_amount)||0)) saveAddon(r.booking_ref,e.target.value);}} style={{width:90,padding:8,border:"1px solid #d7dce3",borderRadius:7}} /></td>
-          <td style={{padding:12}}>{r.status==="pending_confirmation"?"Menunggu pengesahan":r.status==="confirmed"?"Disahkan":"Dibatalkan"}</td><td style={{padding:12}}>
-            <select aria-label={"Status booking " + r.booking_ref} value={r.status} onChange={e=>changeStatus(r.booking_ref,e.target.value)}>
-              <option value="pending_confirmation">Menunggu</option><option value="confirmed">Sahkan booking</option><option value="cancelled">Batalkan booking</option>
+          <td style={{padding:12,minWidth:130}}>
+            <select aria-label={"Status bayaran " + r.booking_ref} value={r.payment_status || "unpaid"} onChange={e=>saveTracking(r.booking_ref,"payment_status",e.target.value)} style={{padding:8,border:"1px solid #d7dce3",borderRadius:7}}>
+              <option value="unpaid">Belum bayar</option><option value="paid">Sudah bayar</option>
+            </select>
+          </td>
+          <td style={{padding:12,minWidth:160}}>
+            <select aria-label={"Status submit link gambar " + r.booking_ref} value={r.gallery_link_status || "pending"} onChange={e=>saveTracking(r.booking_ref,"gallery_link_status",e.target.value)} style={{padding:8,border:"1px solid #d7dce3",borderRadius:7}}>
+              <option value="pending">Belum dihantar</option><option value="done">Done</option>
             </select>
           </td>
         </tr>)}</tbody>
