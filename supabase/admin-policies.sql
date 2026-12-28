@@ -16,3 +16,7 @@ on public.bookings for update
 to authenticated
 using (lower(coalesce(auth.jwt() ->> 'email','')) = 'faitwofilm@gmail.com')
 with check (lower(coalesce(auth.jwt() ->> 'email','')) = 'faitwofilm@gmail.com');
+
+
+-- GRANT diperlukan selain RLS policy supaya role authenticated boleh akses jadual.
+grant select, update on table public.bookings to authenticated;
