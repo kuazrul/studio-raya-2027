@@ -94,6 +94,7 @@ export default function App() {
     }
   }
 
+  const walkInOnly = date === END;
   const available = slots.filter(slot => !booked.includes(slot));
   const selectedEnd = slots[slots.indexOf(time) + 1] || "22:00";
 
@@ -133,8 +134,12 @@ export default function App() {
           <p className="muted">Setiap sesi berlangsung selama 30 minit. Satu keluarga bagi setiap slot.</p>
           <label htmlFor="date">Tarikh pilihan</label>
           <select id="date" value={date} onChange={event => { setDate(event.target.value); setTime("10:00"); }}>
-            {allDates.map(day => <option key={day} value={day}>{formatDate(day)}</option>)}
+            {allDates.map(day => <option key={day} value={day}>{formatDate(day)}{day === END ? " · WALK-IN SAHAJA" : ""}</option>)}
           </select>
+          {walkInOnly ? <div className="notice" style={{margin:"18px 0",padding:18,borderRadius:12,background:"#f4f2ed",color:"#17365b",fontWeight:700}}>
+            10 MAC 2027 · WALK-IN SAHAJA
+            <p style={{fontWeight:400,marginBottom:0}}>Tempahan online tidak dibuka untuk tarikh ini. Sila hadir secara walk-in.</p>
+          </div> : <>
           <label>Masa sesi</label>
           <div className="slots">
             {slots.map(slot => <button type="button" key={slot} disabled={!available.includes(slot)}
@@ -147,8 +152,9 @@ export default function App() {
             <div><small>Tarikh dipilih</small><b>{formatDate(date)}</b></div>
             <div><small>Masa</small><b>{time}</b></div>
           </div>
-          <button className="primary" disabled={!available.includes(time)} onClick={() => setStep(2)}>
-            Teruskan tempahan <span>→</span>
+          </>}
+          <button className="primary" disabled={walkInOnly || !available.includes(time)} onClick={() => setStep(2)}>
+            {walkInOnly ? "Walk-in sahaja" : <>Teruskan tempahan <span>→</span></>}
           </button>
         </>}
 
