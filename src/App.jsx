@@ -26,6 +26,7 @@ const emptyForm = { full_name: "", whatsapp: "", address: "", state: "", email: 
 
 export default function App() {
   const [date, setDate] = useState(START);
+  const [calendarMonth, setCalendarMonth] = useState("2027-02");
   const [time, setTime] = useState("10:00");
   const [form, setForm] = useState(emptyForm);
   const [booked, setBooked] = useState([]);
@@ -35,6 +36,15 @@ export default function App() {
   const [error, setError] = useState("");
   const [demo, setDemo] = useState(!supabase);
   const allDates = useMemo(dates, []);
+  const calendarCells = useMemo(() => {
+    const [year, month] = calendarMonth.split("-").map(Number);
+    const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+    const count = new Date(year, month, 0).getDate();
+    return [...Array(offset).fill(null), ...Array.from({ length: count }, (_, i) => {
+      const day = year + "-" + pad(month) + "-" + pad(i + 1);
+      return allDates.includes(day) ? day : null;
+    })];
+  }, [calendarMonth, allDates]);
 
   useEffect(() => { loadBooked(); }, [date]);
 
@@ -132,10 +142,22 @@ export default function App() {
         {step === 1 && <>
           <h2>Pilih tarikh dan masa</h2>
           <p className="muted">Setiap sesi berlangsung selama 30 minit. Satu keluarga bagi setiap slot.</p>
-          <label htmlFor="date">Tarikh pilihan</label>
-          <select id="date" value={date} onChange={event => { setDate(event.target.value); setTime("10:00"); }}>
-            {allDates.map(day => <option key={day} value={day}>{formatDate(day)}{day === "2027-03-10" ? " · HARI RAYA PERTAMA — WALK-IN SAHAJA" : ""}</option>)}
-          </select>
+          <label>Tarikh pilihan</label>
+          <div className="calendar">
+            <div className="calendar-head">
+              <button type="button" className="month-nav" disabled={calendarMonth === "2027-02"} onClick={() => setCalendarMonth("2027-02")}>‹</button>
+              <strong>{calendarMonth === "2027-02" ? "FEBRUARI 2027" : "MAC 2027"}</strong>
+              <button type="button" className="month-nav" disabled={calendarMonth === "2027-03"} onClick={() => setCalendarMonth("2027-03")}>›</button>
+            </div>
+            <div className="calendar-grid">
+              {["ISN","SEL","RAB","KHA","JUM","SAB","AHA"].map(day => <span className="calendar-weekday" key={day}>{day}</span>)}
+              {calendarCells.map((day, index) => day ? <button type="button" key={day} className={"calendar-day " + (date === day ? "selected " : "") + (day === "2027-03-10" ? "walkin-day" : "")} onClick={() => { setDate(day); setTime("10:00"); }}>
+                {Number(day.slice(-2))}
+                {day === "2027-03-10" && <small>Walk-in</small>}
+              </button> : <span className="calendar-empty" key={"empty-" + index} />)}
+            </div>
+          </div>
+          <p className="muted calendar-selected">Tarikh dipilih: <b>{formatDate(date)}</b></p>
           {walkInOnly ? <div className="notice" style={{margin:"18px 0",padding:18,borderRadius:12,background:"#f4f2ed",color:"#17365b",fontWeight:700}}>
             10 MAC 2027 · HARI RAYA PERTAMA — WALK-IN SAHAJA
             <p style={{fontWeight:400,marginBottom:0}}>Tempahan online tidak dibuka untuk tarikh ini. Sila hadir secara walk-in.</p>
