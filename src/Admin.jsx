@@ -69,6 +69,9 @@ export default function Admin() {
     [r.full_name,r.whatsapp,r.booking_ref,r.email].join(" ").toLowerCase().includes(search.toLowerCase()));
   const pending = rows.filter(r => r.status==="pending_confirmation").length;
   const confirmed = rows.filter(r => r.status==="confirmed").length;
+  const activeBookings = rows.filter(r => r.status !== "cancelled").length;
+  const totalSales = activeBookings * 150;
+  const money = new Intl.NumberFormat("ms-MY", { style: "currency", currency: "MYR" }).format(totalSales);
 
   if (!session) return <main style={styles.page}>
     <div style={{...styles.card,marginTop:50,maxWidth:480,marginInline:"auto"}}>
@@ -95,6 +98,11 @@ export default function Admin() {
     </header>
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12,margin:"20px 0"}}>
       {[["Jumlah booking",rows.length],["Menunggu",pending],["Disahkan",confirmed]].map(([label,value])=><div key={label} style={styles.card}><div style={styles.muted}>{label}</div><strong style={{fontSize:30}}>{value}</strong></div>)}
+      <div style={{...styles.card,gridColumn:"1 / -1",background:"#f5f1e8",borderColor:"#d9c9a8"}}>
+        <div style={{...styles.muted,color:"#806637",fontWeight:700,letterSpacing:1}}>ANGGARAN HASIL JUALAN</div>
+        <strong style={{display:"block",fontSize:32,color:"#17365b",marginTop:5}}>{money}</strong>
+        <div style={{...styles.muted,marginTop:6}}>{activeBookings} booking aktif × RM150 · Booking dibatalkan tidak dikira. Berdasarkan tempahan, bukan bayaran diterima.</div>
+      </div>
     </section>
     <section style={styles.card}>
       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
