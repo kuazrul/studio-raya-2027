@@ -1,3 +1,4 @@
+// Admin authentication: email/password
 import React, { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
