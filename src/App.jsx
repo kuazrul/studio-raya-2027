@@ -111,7 +111,7 @@ export default function App() {
 
       <section className="hero">
         <div className="hero-copy">
-          <span className="pill">10 FEBRUARI – 10 MAC 2027</span>
+          <span className="pill">10 FEBRUARI – 31 MAC 2027</span>
           <h2>Satu sesi. Satu keluarga.<br />Kenangan sepanjang hayat.</h2>
           <p>Pilih tarikh dan masa yang sesuai untuk sesi fotografi keluarga anda.</p>
         </div>
@@ -134,10 +134,10 @@ export default function App() {
           <p className="muted">Setiap sesi berlangsung selama 30 minit. Satu keluarga bagi setiap slot.</p>
           <label htmlFor="date">Tarikh pilihan</label>
           <select id="date" value={date} onChange={event => { setDate(event.target.value); setTime("10:00"); }}>
-            {allDates.map(day => <option key={day} value={day}>{formatDate(day)}{day === END ? " · WALK-IN SAHAJA" : ""}</option>)}
+            {allDates.map(day => <option key={day} value={day}>{formatDate(day)}{day === "2027-03-10" ? " · HARI RAYA PERTAMA — WALK-IN SAHAJA" : ""}</option>)}
           </select>
           {walkInOnly ? <div className="notice" style={{margin:"18px 0",padding:18,borderRadius:12,background:"#f4f2ed",color:"#17365b",fontWeight:700}}>
-            10 MAC 2027 · WALK-IN SAHAJA
+            10 MAC 2027 · HARI RAYA PERTAMA — WALK-IN SAHAJA
             <p style={{fontWeight:400,marginBottom:0}}>Tempahan online tidak dibuka untuk tarikh ini. Sila hadir secara walk-in.</p>
           </div> : <>
           <label>Masa sesi</label>
