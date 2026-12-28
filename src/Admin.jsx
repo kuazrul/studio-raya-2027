@@ -4,6 +4,13 @@ import { createClient } from "@supabase/supabase-js";
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
 const ADMIN_EMAIL = "faitwofilm@gmail.com";
 
+function whatsappUrl(value) {
+  let phone = String(value || "").replace(/\\D/g, "");
+  if (phone.startsWith("0")) phone = "60" + phone.slice(1);
+  else if (!phone.startsWith("60")) phone = "60" + phone;
+  return phone.length >= 10 ? "https://wa.me/" + phone : "";
+}
+
 const styles = {
   page:{maxWidth:1100,margin:"0 auto",padding:"24px 16px",fontFamily:"Arial,sans-serif",color:"#17243a"},
   card:{background:"#fff",border:"1px solid #e5e7eb",borderRadius:14,padding:18,marginBottom:16},
@@ -104,8 +111,15 @@ export default function Admin() {
       <table style={{width:"100%",borderCollapse:"collapse",minWidth:760,fontSize:13}}>
         <thead><tr style={{background:"#f4f2ed",textAlign:"left"}}>{["Rujukan","Nama","WhatsApp","Tarikh","Masa","Ahli","Status","Tindakan"].map(x=><th key={x} style={{padding:12}}>{x}</th>)}</tr></thead>
         <tbody>{visible.map(r=><tr key={r.booking_ref} style={{borderTop:"1px solid #edf0f2"}}>
-          <td style={{padding:12}}>{r.booking_ref}</td><td style={{padding:12}}>{r.full_name}</td><td style={{padding:12}}>{r.whatsapp}</td><td style={{padding:12}}>{r.booking_date}</td><td style={{padding:12}}>{String(r.booking_time).slice(0,5)}</td><td style={{padding:12}}>{r.family_size}</td>
-          <td style={{padding:12}}>{r.status}</td><td style={{padding:12}}><select value={r.status} onChange={e=>changeStatus(r.booking_ref,e.target.value)}><option value="pending_confirmation">Menunggu</option><option value="confirmed">Disahkan</option><option value="cancelled">Dibatalkan</option></select></td>
+          <td style={{padding:12}}>{r.booking_ref}</td><td style={{padding:12}}>{r.full_name}</td><td style={{padding:12}}>
+            <div>{r.whatsapp}</div>
+            {whatsappUrl(r.whatsapp) && <a href={whatsappUrl(r.whatsapp)} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:6,color:"#087443",fontWeight:700}}>WhatsApp</a>}
+          </td><td style={{padding:12}}>{r.booking_date}</td><td style={{padding:12}}>{String(r.booking_time).slice(0,5)}</td><td style={{padding:12}}>{r.family_size}</td>
+          <td style={{padding:12}}>{r.status==="pending_confirmation"?"Menunggu pengesahan":r.status==="confirmed"?"Disahkan":"Dibatalkan"}</td><td style={{padding:12}}>
+            <select aria-label={"Status booking " + r.booking_ref} value={r.status} onChange={e=>changeStatus(r.booking_ref,e.target.value)}>
+              <option value="pending_confirmation">Menunggu</option><option value="confirmed">Sahkan booking</option><option value="cancelled">Batalkan booking</option>
+            </select>
+          </td>
         </tr>)}</tbody>
       </table>
       {!visible.length && <p style={{padding:20,...styles.muted}}>Belum ada booking yang sepadan.</p>}
