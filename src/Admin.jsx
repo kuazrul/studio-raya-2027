@@ -133,7 +133,7 @@ export default function Admin() {
 
   if (!supabase) return <main style={styles.page}>
     <div style={{...styles.card,marginTop:50,maxWidth:520,marginInline:"auto"}}>
-      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div>
+      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA CHANGKAT JERING 2027</div>
       <h1>Dashboard Admin</h1>
       <h2 style={{color:"#b42318",fontSize:18}}>Sambungan database belum dikonfigurasi</h2>
       <p>Projek Vercel ini belum menerima tetapan Supabase. Dalam Vercel, buka Settings → Environment Variables dan tambah:</p>
@@ -145,7 +145,7 @@ export default function Admin() {
 
   if (recoveryMode) return <main style={styles.page}>
     <div style={{...styles.card,marginTop:50,maxWidth:480,marginInline:"auto"}}>
-      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div>
+      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA CHANGKAT JERING 2027</div>
       <h1>Tetapkan kata laluan baharu</h1>
       <form onSubmit={updatePassword}>
         <label style={{display:"block",fontWeight:700,margin:"18px 0 8px"}}>Kata laluan baharu</label>
@@ -158,7 +158,7 @@ export default function Admin() {
 
   if (!session) return <main style={styles.page}>
     <div style={{...styles.card,marginTop:50,maxWidth:480,marginInline:"auto"}}>
-      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div>
+      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA CHANGKAT JERING 2027</div>
       <h1>Dashboard Admin</h1>
       <p style={styles.muted}>Log masuk untuk menyemak dan mengurus tempahan keluarga.</p>
       <form onSubmit={signIn}>
@@ -179,7 +179,7 @@ export default function Admin() {
 
   return <main style={styles.page}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-      <div><div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div><h1 style={{margin:"6px 0"}}>Dashboard Booking</h1><p style={styles.muted}>Log masuk: {session.user.email}</p></div>
+      <div><div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA CHANGKAT JERING 2027</div><h1 style={{margin:"6px 0"}}>Dashboard Booking</h1><p style={styles.muted}>Log masuk: {session.user.email}</p></div>
       <button style={styles.button} onClick={logout}>Log keluar</button>
     </header>
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12,margin:"20px 0"}}>
