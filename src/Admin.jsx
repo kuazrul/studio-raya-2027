@@ -28,6 +28,8 @@ export default function Admin() {
   const [password,setPassword] = useState("");
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
+  const [recoveryMode,setRecoveryMode] = useState(false);
+  const [newPassword,setNewPassword] = useState("");
   const [rows,setRows] = useState([]);
   const [filter,setFilter] = useState("all");
   const [search,setSearch] = useState("");
@@ -35,7 +37,10 @@ export default function Admin() {
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({data}) => setSession(data.session));
-    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,next) => setSession(next));
+    const {data:{subscription}} = supabase.auth.onAuthStateChange((event,next) => {
+      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
+      setSession(next);
+    });
     return () => subscription.unsubscribe();
   }, []);
 
@@ -58,6 +63,36 @@ export default function Admin() {
     } else {
       setPassword("");
     }
+    setBusy(false);
+  }
+
+  async function sendPasswordReset() {
+    setBusy(true); setMessage("");
+    if (!supabase) { setMessage("Sambungan Supabase belum dikonfigurasi."); setBusy(false); return; }
+    const target = email.trim().toLowerCase();
+    if (target !== ADMIN_EMAIL) {
+      setMessage("Masukkan emel pentadbir yang betul terlebih dahulu.");
+      setBusy(false);
+      return;
+    }
+    const {error} = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: window.location.origin + "/admin"
+    });
+    setMessage(error
+      ? "Tidak dapat menghantar emel reset: " + error.message
+      : "Pautan reset kata laluan telah diminta. Semak Inbox dan Spam. Jika had emel Supabase masih aktif, tunggu sebelum cuba lagi.");
+    setBusy(false);
+  }
+
+  async function updatePassword(e) {
+    e.preventDefault(); setBusy(true); setMessage("");
+    if (newPassword.length < 8) {
+      setMessage("Kata laluan baharu mesti sekurang-kurangnya 8 aksara.");
+      setBusy(false); return;
+    }
+    const {error} = await supabase.auth.updateUser({password:newPassword});
+    if (error) setMessage("Kata laluan tidak berjaya dikemas kini: " + error.message);
+    else { setRecoveryMode(false); setNewPassword(""); setMessage("Kata laluan berjaya dikemas kini. Sila teruskan ke dashboard."); }
     setBusy(false);
   }
 
@@ -108,6 +143,19 @@ export default function Admin() {
     </div>
   </main>;
 
+  if (recoveryMode) return <main style={styles.page}>
+    <div style={{...styles.card,marginTop:50,maxWidth:480,marginInline:"auto"}}>
+      <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div>
+      <h1>Tetapkan kata laluan baharu</h1>
+      <form onSubmit={updatePassword}>
+        <label style={{display:"block",fontWeight:700,margin:"18px 0 8px"}}>Kata laluan baharu</label>
+        <input style={styles.input} type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} required autoComplete="new-password" />
+        <button style={{...styles.button,width:"100%",marginTop:14}} disabled={busy}>{busy?"Menyimpan…":"Simpan kata laluan baharu"}</button>
+      </form>
+      {message && <p>{message}</p>}
+    </div>
+  </main>;
+
   if (!session) return <main style={styles.page}>
     <div style={{...styles.card,marginTop:50,maxWidth:480,marginInline:"auto"}}>
       <div style={{fontSize:12,letterSpacing:2,color:"#a17b3d",fontWeight:700}}>STUDIO RAYA 2027</div>
@@ -120,6 +168,7 @@ export default function Admin() {
         <input style={styles.input} type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password" />
         <button style={{...styles.button,width:"100%",marginTop:14}} disabled={busy}>{busy?"Sedang log masuk…":"Log masuk"}</button>
       </form>
+      <button type="button" onClick={sendPasswordReset} disabled={busy} style={{marginTop:14,padding:0,border:0,background:"transparent",color:"#17365b",fontWeight:700,fontSize:14,textDecoration:"underline",cursor:"pointer"}}>Lupa kata laluan? Hantar pautan reset</button>
       {message && <p>{message}</p>}
     </div>
   </main>;
